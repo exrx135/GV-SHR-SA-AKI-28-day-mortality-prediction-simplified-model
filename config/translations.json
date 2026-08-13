@@ -3,7 +3,7 @@
     "en": {
       "language_name": "English",
       "page_title": "SHR–GV–SA-AKI Risk Calculator",
-      "title": "SHR–GV–SA-AKI 28-Day ICU Mortality Risk Calculator",
+      "title": "SHR–GV–SA-AKI 28-Day Mortality Risk Calculator",
       "subtitle": "A research-use simplified LightGBM model for patients with confirmed sepsis-associated acute kidney injury.",
       "eligibility_header": "When this calculator should be used",
       "eligibility_text": "Use the calculator only after SA-AKI has been confirmed. Sepsis is defined according to Sepsis-3. SA-AKI is defined as KDIGO acute kidney injury occurring within 7 days after the Sepsis-3 diagnosis.",
@@ -65,7 +65,7 @@
     "zh": {
       "language_name": "中文",
       "page_title": "SHR–GV–SA-AKI风险计算器",
-      "title": "SHR–GV–SA-AKI 28天ICU死亡风险计算器",
+      "title": "SHR–GV–SA-AKI 28天死亡风险计算器",
       "subtitle": "适用于已确诊脓毒症相关急性肾损伤患者的科研用途简化LightGBM模型。",
       "eligibility_header": "适用时点与诊断标准",
       "eligibility_text": "仅在SA-AKI已经确诊后使用本工具。脓毒症按照Sepsis-3标准诊断；SA-AKI定义为Sepsis-3诊断后7天内发生符合KDIGO标准的急性肾损伤。",
@@ -127,7 +127,7 @@
     "fr": {
       "language_name": "Français",
       "page_title": "Calculateur SHR–GV–SA-AKI",
-      "title": "Calculateur SHR–GV–SA-AKI du risque de mortalité en réanimation à 28 jours",
+      "title": "Calculateur SHR–GV–SA-AKI du risque de mortalité à 28 jours",
       "subtitle": "Modèle LightGBM simplifié destiné à la recherche chez les patients présentant une IRA associée au sepsis confirmée.",
       "eligibility_header": "Moment d’utilisation et critères diagnostiques",
       "eligibility_text": "Utiliser ce calculateur uniquement après confirmation de la SA-AKI. Le sepsis est défini selon Sepsis-3. La SA-AKI correspond à une insuffisance rénale aiguë selon KDIGO survenant dans les 7 jours suivant le diagnostic Sepsis-3.",
@@ -189,7 +189,7 @@
     "es": {
       "language_name": "Español",
       "page_title": "Calculadora SHR–GV–SA-AKI",
-      "title": "Calculadora SHR–GV–SA-AKI del riesgo de mortalidad en UCI a 28 días",
+      "title": "Calculadora SHR–GV–SA-AKI del riesgo de mortalidad a 28 días",
       "subtitle": "Modelo LightGBM simplificado para investigación en pacientes con lesión renal aguda asociada a sepsis confirmada.",
       "eligibility_header": "Momento de uso y criterios diagnósticos",
       "eligibility_text": "Utilice la calculadora solo después de confirmar la SA-AKI. La sepsis se define según Sepsis-3. La SA-AKI se define como lesión renal aguda según KDIGO que aparece dentro de los 7 días posteriores al diagnóstico Sepsis-3.",
@@ -251,7 +251,7 @@
     "ja": {
       "language_name": "日本語",
       "page_title": "SHR–GV–SA-AKIリスク計算",
-      "title": "SHR–GV–SA-AKI 28日ICU死亡リスク計算ツール",
+      "title": "SHR–GV–SA-AKI 28日死亡リスク計算ツール",
       "subtitle": "敗血症関連急性腎障害が確定した患者を対象とする研究用の簡略版LightGBMモデルです。",
       "eligibility_header": "使用時点と診断基準",
       "eligibility_text": "SA-AKIが確定した後にのみ使用してください。敗血症はSepsis-3に従って定義します。SA-AKIは、Sepsis-3診断後7日以内に発生したKDIGO基準の急性腎障害と定義します。",
@@ -313,7 +313,7 @@
     "ko": {
       "language_name": "한국어",
       "page_title": "SHR–GV–SA-AKI 위험 계산기",
-      "title": "SHR–GV–SA-AKI 28일 ICU 사망 위험 계산기",
+      "title": "SHR–GV–SA-AKI 28일 사망 위험 계산기",
       "subtitle": "패혈증 관련 급성 신손상이 확진된 환자를 위한 연구용 단순화 LightGBM 모델입니다.",
       "eligibility_header": "사용 시점과 진단 기준",
       "eligibility_text": "SA-AKI가 확진된 후에만 사용하십시오. 패혈증은 Sepsis-3 기준으로 정의합니다. SA-AKI는 Sepsis-3 진단 후 7일 이내에 발생한 KDIGO 기준 급성 신손상으로 정의합니다.",
