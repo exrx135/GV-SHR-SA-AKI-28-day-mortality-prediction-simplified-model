@@ -9,7 +9,7 @@ def test_app_starts_in_english_with_15_inputs_and_new_layout():
     app = AppTest.from_file(str(ROOT / 'streamlit_app.py')).run(timeout=30)
     assert not app.exception
     assert app.selectbox[0].value == 'en'
-    assert any('28-Day ICU Mortality Risk Calculator' in title.value for title in app.title)
+    assert any('28-Day Mortality Risk Calculator' in title.value for title in app.title)
     assert len(app.number_input) == 15
     assert app.number_input[0].label.startswith('Age')
     assert app.number_input[4].label.startswith('GV')
