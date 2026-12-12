@@ -6,6 +6,12 @@ from cryptography.exceptions import InvalidTag
 ROOT=Path(__file__).resolve().parent
 if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
 import streamlit as st
+import saaki23 as inference
+# On a live Cloud update the entry script may restart with the earlier module
+# still cached in the process. Load the matching reader before accepting input.
+if not hasattr(inference, "_unpack_arrays"):
+    import importlib
+    importlib.reload(inference)
 from saaki23 import FIELDS,UNITS,VITALS,CHEM,BLOOD,EXAMPLE,ResearchModel
 from languages import LANGS,LABELS
 
@@ -81,9 +87,18 @@ def install():
     except (TypeError,ValueError): return 'ENCODING'
     if len(payload) not in (1398983,710137): return 'INCOMPLETE'
     if hashlib.sha256(payload).hexdigest() not in {MODEL_SHA,COMPACT_MODEL_SHA}: return 'VERSION'
+    if not hasattr(inference, "_unpack_arrays"): return 'UPDATE_REQUIRED'
+    try:
+        if len(base64.b64decode(key.strip(),validate=True))!=32: return 'AUTH'
+    except (ValueError,TypeError): return 'AUTH'
     try:
         predictor=check_model(payload,key)
     except InvalidTag: return 'AUTH'
+    except (KeyError, IndexError): return 'LAYOUT'
+    except ValueError: return 'CONTENT'
+    except OSError: return 'ARCHIVE'
+    except MemoryError: return 'MEMORY'
+    except (AttributeError, ImportError, TypeError): return 'RUNTIME'
     except Exception: return 'INFERENCE'
     state['predictor']=predictor
     state['source']='settings'
