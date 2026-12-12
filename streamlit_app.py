@@ -54,8 +54,9 @@ button[kind="primary"]:hover{background:#095657;border-color:#095657}
 </style>""",unsafe_allow_html=True)
 ss=st.session_state
 MODEL_SHA='cd888dc13c3ee3404a027ef2f7b035267af70e9616b8729ba45185c8d29f4182'
+COMPACT_MODEL_SHA='f180768d8b8271df5be43ada05b23eb14899d71821c6885fb0665689b3fb2264'
 def check_model(b,key):
-    if hashlib.sha256(b).hexdigest()!=MODEL_SHA: raise ValueError("Bundle mismatch")
+    if hashlib.sha256(b).hexdigest() not in {MODEL_SHA,COMPACT_MODEL_SHA}: raise ValueError("Bundle mismatch")
     return ResearchModel(b,key)
 @st.cache_resource(show_spinner=False)
 def service():
@@ -65,12 +66,13 @@ def private_setting(key,fallback):
     try: return st.secrets.get(key,fallback)
     except (FileNotFoundError,KeyError): return fallback
 def install():
-    if state["predictor"] is not None: return
+    if state["predictor"] is not None and state.get("source")=="settings": return
     key=private_setting('SAAKI_23_KEY','')
     if not key: return
     text=private_setting('saaki23',{}).get('protected','')
     if text:
         state['predictor']=check_model(base64.b64decode(''.join(text.split()),validate=True),key)
+        state['source']='settings'
 try:install()
 except Exception:pass
 # A matching authenticated encrypted file may bootstrap RAM on hosts with small secret stores.
@@ -78,14 +80,18 @@ except Exception:pass
 if st.query_params.get("setup")=="model":
     st.title('SA-AKI · Server setup')
     st.write('Only the configured study bundle can be loaded. Never upload patient data or a key file.')
-    if state["predictor"] is not None: st.success('23-predictor model ready.')
+    if state["predictor"] is not None:
+        st.success('23-predictor model ready.')
+        if state.get("source")=="settings": st.caption('Loaded from private settings.')
+        else: st.caption('Temporary server memory only. Configure private settings for restarts.')
     elif not private_setting('SAAKI_23_KEY',''): st.warning('The server key has not been set.')
     else:
         enc=st.file_uploader("Authenticated model bundle",type=['bin'])
         if enc is not None:
             try:
-                if enc.size!=1398983: raise ValueError('Size')
+                if enc.size not in (1398983,710137): raise ValueError('Size')
                 state["predictor"]=check_model(enc.getvalue(),private_setting('SAAKI_23_KEY',''))
+                state['source']='memory'
                 st.success('Model loaded in server memory. Set the complete private configuration for persistence after restarts.')
             except Exception: st.error('Bundle or key could not be verified.')
     st.stop()

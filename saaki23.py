@@ -4,6 +4,7 @@ from io import BytesIO
 from pathlib import Path
 import math
 import statistics
+import lzma
 
 import numpy as np
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -24,6 +25,37 @@ def glycemic(admission, hba, glucose):
         raise ValueError("Invalid glucose series")
     return admission/(28.7*hba-46.7),100.0*statistics.stdev(glucose)/statistics.mean(glucose)
 
+def _unpack_arrays(raw):
+    """Decode either the original archive or an equivalent packed tree stream."""
+    packed = raw.startswith(b"SAET2")
+    if packed:
+        raw = lzma.decompress(raw[5:], memlimit=64*1024*1024)
+    with np.load(BytesIO(raw), allow_pickle=False) as data:
+        a = {k: data[k] for k in data.files}
+    if not packed:
+        return a
+    features = a["feature"]
+    interior = features >= 0
+    values = np.empty(len(features), dtype=np.float64)
+    values[interior] = a.pop("threshold")
+    values[~interior] = a.pop("leaf")[a.pop("code")]
+    # Trees are stored in pre-order, with the left child next in the stream.
+    # Decode the subtree offsets from node types without storing duplicate indices.
+    jumps = np.zeros(len(features), dtype=np.int32)
+    stack = []
+    for i in range(len(features)-1, -1, -1):
+        if interior[i]:
+            left, right = stack.pop(), stack.pop()
+            if left != i+1 or right <= left or features[i] >= len(FIELDS):
+                raise ValueError("Invalid tree")
+            jumps[i] = right-i
+        stack.append(i)
+    a["roots"] = np.asarray(stack[::-1], dtype=np.int32).reshape(5,180)
+    a["jump"] = jumps
+    a["value"] = values
+    return a
+
+
 class ResearchModel:
     def __init__(self, path: Path | bytes, key: str):
         sealed=path if isinstance(path,bytes) else path.read_bytes()
@@ -31,8 +63,7 @@ class ResearchModel:
         if len(keybytes)!=32:
             raise ValueError("Configuration error")
         raw=AESGCM(keybytes).decrypt(sealed[:12],sealed[12:],CONTEXT)
-        with np.load(BytesIO(raw),allow_pickle=False) as data:
-            self.arrays={k:data[k] for k in data.files}
+        self.arrays=_unpack_arrays(raw)
         a=self.arrays
         if tuple(a["names"])!=FIELDS or a["roots"].shape!=(5,180) or a['scale'].shape!=(5,23):
             raise ValueError("Wrong model version")

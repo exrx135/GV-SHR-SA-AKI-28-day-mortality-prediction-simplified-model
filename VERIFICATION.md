@@ -10,3 +10,5 @@ The frozen 23-predictor classifier was compared to the research predictions usin
 The application uses raw ensemble probabilities. All data in the public example are fictitious. Loading the unedited example and choosing Calculate gives 7.17%. Clearing lactate, pH and PTT in that example gives 7.56% and three imputation flags. These are software checks, not clinical estimates for a person.
 
 The checks include blank handling, input bounds, rejection of invalid glucose series, a bad encryption key and comparisons with the original five frozen preprocessing and prediction pipelines. No patient-level material accompanies this page.
+
+The optional compact server format preserves tree decisions. Each input to a split is evaluated in float32, as in the original predictor. The compact representation stores the largest float32 value at or below the original split threshold. The two adjacent representable values were checked at all 118,899 splits, and all 119,799 leaf probabilities matched exactly. The compact form also passed both single-record and batch comparisons on the same 1,043 held-out predictions with a maximum absolute difference of 2.23 × 10⁻¹⁶ or less.
