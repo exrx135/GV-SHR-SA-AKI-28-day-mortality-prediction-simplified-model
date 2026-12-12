@@ -12,11 +12,11 @@ validation|Internal test · MIMIC-IV|内部测试 · MIMIC-IV|Test interne · MI
 external|Temporal external validation · CareVue|时间外部验证 · CareVue|Validation temporelle externe · CareVue|Validación externa temporal · CareVue|時間的外部検証 · CareVue|시간적 외부 검증 · CareVue
 caution|Only one healthcare system was studied. Calibration differed over time. The model underestimated average mortality in CareVue. An individual estimate may be inaccurate.|两个队列来自同一医疗系统。校准表现随时期变化，模型在 CareVue 平均低估死亡风险。个体估计存在不确定性。|Un seul système de santé étudié. La calibration variait avec le temps. La mortalité moyenne était sous-estimée dans CareVue. Toute prédiction individuelle est incertaine.|Se estudió un solo sistema sanitario. La calibración varió en el tiempo. Se subestimó la mortalidad media en CareVue. Las estimaciones individuales son inciertas.|単一医療システムの検証です。時期により較正に差があり、CareVueでは平均死亡リスクを過小評価しました。個人の推定には不確実性があります。|단일 의료체계에서 검증했습니다. 시기에 따라 보정 성능이 다르며 CareVue에서 평균 위험을 과소평가했습니다. 개인별 추정에는 불확실성이 있습니다.
 missingInfo|Blank measurements are flagged. Five iterative imputers were fitted to bootstrap samples from the development set (n = 3,088), initialized with each sample’s medians. No missingness flags enter the model. The five Extra Trees probabilities are averaged.|空缺值会逐项标记。开发集（3,088 人）经自助抽样后，分别用各样本的中位数初始化五套迭代插补器。缺失标记不作为模型输入。结果为五套 Extra Trees 模型预测概率的平均值。|Champs vides signalés. Cinq imputations itératives sur échantillons bootstrap du développement (n = 3 088), initialisées par leurs médianes. Les indicateurs de valeurs manquantes sont exclus. Moyenne des cinq probabilités Extra Trees.|Se indican los campos vacíos. Cinco imputaciones iterativas se ajustaron en remuestras bootstrap de desarrollo (n = 3088) con sus medianas iniciales. No se usan indicadores de ausencia. Se promedian cinco probabilidades de Extra Trees.|空欄を明示します。開発集団（3,088例）の再標本ごとに中央値で初期化し、5組の反復代入を学習しました。欠測フラグは予測に使用せず、5モデルの確率を平均します。|빈 항목을 표시합니다. 개발군(3,088명)의 부트스트랩 표본별 중앙값으로 초기화한 5개 반복 대치기를 사용합니다. 결측 표시는 모델에 입력하지 않으며 5개 예측 확률을 평균합니다.
-gly|Glycemia and insulin|血糖与胰岛素|Glycémie et insuline|Glucemia e insulina|血糖とインスリン|혈당 및 인슐린
+gly|Glycemic indices and insulin use|血糖指标与胰岛素使用|Indices glycémiques et administration d’insuline|Índices glucémicos y uso de insulina|血糖指標とインスリン投与|혈당 지표 및 인슐린 투여
 glucoseInfo|SHR uses the first eligible glucose of this hospital admission, even if before ICU entry. Use the most recent HbA1c sampled from 30 days before ICU admission through prediction and available by then. For GV use all valid glucose measurements at ≥3 distinct times in the 24 h window.|SHR 使用本次住院首次有效血糖，可早于入 ICU。HbA1c 取入 ICU 前 30 天至预测时点采样、预测时已有结果的最近一次合格值。GV 使用采集窗内至少 3 个不同时间点的全部有效血糖。|SHR utilise la première glycémie de l’hospitalisation, même avant la réanimation, et la dernière HbA1c disponible prélevée depuis 30 jours avant l’entrée en réanimation. GV utilise toutes les glycémies à ≥3 temps distincts sur 24 h.|SHR usa la primera glucosa del ingreso hospitalario, incluso antes de UCI, y la última HbA1c disponible tomada desde 30 días antes de UCI. GV usa todas las glucosas en ≥3 momentos distintos en 24 h.|SHRは今回の入院時の最初の血糖（ICU入室前も可）と、ICU入室30日前から予測時点までの直近の結果判明済みHbA1cを使用します。GVは24時間内の異なる3時点以上の全有効値から算出します。|SHR은 이번 입원 첫 혈당(ICU 이전 포함)과 ICU 입실 30일 전부터 예측 시점까지 확인된 가장 최근 HbA1c로 계산합니다. GV는 24시간 이내 서로 다른 3시점 이상 전체 혈당으로 계산합니다.
 direct|Enter SHR and GV|直接输入 SHR 和 GV|Saisir SHR et GV|Introducir SHR y GV|SHR・GVを入力|SHR 및 GV 입력
 compute|Calculate from measurements|从测量值计算|Calculer à partir des mesures|Calcular con mediciones|測定値から計算|측정값으로 계산
-insulin|Insulin recorded in 24 h|24 小时内有胰岛素给药记录|Insuline sur 24 h|Insulina en 24 h|24時間内のインスリン投与記録|24시간 인슐린 투여 기록
+insulin|Insulin administration recorded in 24 h|24 小时内有胰岛素给药记录|Administration d’insuline documentée sur 24 h|Administración de insulina registrada en 24 h|24時間以内のインスリン投与記録|24시간 이내 인슐린 투여 기록
 yes|Yes|有|Oui|Sí|あり|있음
 no|No record|无记录|Aucune trace|Sin registro|記録なし|기록 없음
 adm|Admission glucose|入院血糖|Glycémie initiale|Glucosa inicial|入院時血糖|입원 혈당
@@ -24,8 +24,13 @@ count|Distinct sample times|不同测量时间点数|Temps distincts|Tiempos dis
 gmean|24 h mean glucose|24 小时血糖均值|Glycémie moyenne|Media de glucosa|平均血糖|평균 혈당
 gsd|Sample SD|血糖样本标准差|Écart-type corrigé|DE muestral|標本標準偏差|표본 표준편차
 vitals|Vital signs|生命体征|Constantes vitales|Signos vitales|バイタルサイン|활력징후
-chem|Chemistry and blood gas|生化与血气|Biochimie et gaz du sang|Bioquímica y gasometría|生化学・血液ガス|생화학 및 혈액 가스
-blood|Hematology and coagulation|血常规与凝血|Hématologie et coagulation|Hematología y coagulación|血算・凝固|혈액 및 응고
+gas|Blood gas analysis|血气分析|Gaz du sang|Gasometría|血液ガス分析|혈액가스 분석
+renal|Renal chemistry|生化（肾功能）|Biochimie rénale|Bioquímica renal|生化学（腎機能）|생화학 검사(신장 기능)
+electrolytes|Electrolytes and anion gap|电解质与阴离子间隙|Électrolytes et trou anionique|Electrolitos y brecha aniónica|電解質とアニオンギャップ|전해질 및 음이온차
+cbc|Complete blood count|血常规|Numération sanguine|Hemograma|血算|일반혈액검사
+coag|Coagulation tests|凝血功能|Bilan de coagulation|Pruebas de coagulación|凝固検査|혈액응고검사
+chemNote|Use the bicarbonate and anion gap reported on the chemistry panel.|碳酸氢根和阴离子间隙取自生化报告。|Utiliser les bicarbonates et le trou anionique du bilan biochimique.|Utilice el bicarbonato y la brecha aniónica del perfil bioquímico.|重炭酸イオンとアニオンギャップは生化学検査の値を使用します。|중탄산염과 음이온차는 생화학 검사 결과를 사용합니다.
+hgbNote|For hemoglobin, enter one median across all eligible CBC and blood gas results.|血红蛋白取血常规和血气中全部有效结果的中位数，只填一次。|Pour l’hémoglobine, saisir une seule médiane de toutes les valeurs admissibles de la numération et des gaz du sang.|Para la hemoglobina, introduzca una sola mediana de todos los resultados válidos del hemograma y la gasometría.|ヘモグロビンは血算と血液ガス分析の有効値をまとめ、中央値を1回だけ入力します。|혈색소는 일반혈액검사와 혈액가스 분석에서 얻은 유효한 값을 모두 모아 중앙값을 한 번만 입력합니다.
 hr|Heart rate|心率|Fréquence cardiaque|Frecuencia cardíaca|心拍数|심박수
 rr|Respiratory rate|呼吸频率|Fréquence respiratoire|Frecuencia respiratoria|呼吸数|호흡수
 sbp|Systolic BP|收缩压|PA systolique|PA sistólica|収縮期血圧|수축기 혈압
@@ -33,10 +38,10 @@ dbp|Diastolic BP|舒张压|PA diastolique|PA diastólica|拡張期血圧|이완�
 map|Mean arterial pressure|平均动脉压|PA moyenne|PA media|平均動脈圧|평균 동맥압
 lactate|Lactate|乳酸|Lactate|Lactato|乳酸|젖산
 hgb|Hemoglobin|血红蛋白|Hémoglobine|Hemoglobina|ヘモグロビン|혈색소
-hco3|Bicarbonate|碳酸氢盐|Bicarbonate|Bicarbonato|重炭酸|중탄산염
+hco3|Bicarbonate|碳酸氢根|Bicarbonates|Bicarbonato|重炭酸イオン|중탄산염
 platelets|Platelet count|血小板计数|Plaquettes|Plaquetas|血小板数|혈소판 수
-anion_gap|Anion gap|阴离子间隙|Trou anionique|Brecha aniónica|アニオンギャップ|음이온차
-bun|Urea nitrogen|血尿素氮|Azote uréique|Nitrógeno ureico|尿素窒素|혈액요소질소
+anion_gap|Anion gap (AG)|阴离子间隙（AG）|Trou anionique|Brecha aniónica|アニオンギャップ|음이온차
+bun|Blood urea nitrogen (BUN)|血尿素氮（BUN）|Azote uréique sanguin|Nitrógeno ureico en sangre|尿素窒素（BUN）|혈액요소질소(BUN)
 creat|Creatinine|血肌酐|Créatinine|Creatinina|クレアチニン|크레아티닌
 sodium|Sodium|血钠|Sodium|Sodio|ナトリウム|나트륨
 potassium|Potassium|血钾|Potassium|Potasio|カリウム|칼륨

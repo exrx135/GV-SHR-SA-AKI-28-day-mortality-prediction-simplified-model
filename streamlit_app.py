@@ -12,8 +12,23 @@ import saaki23 as inference
 if not hasattr(inference, "_unpack_arrays"):
     import importlib
     importlib.reload(inference)
-from saaki23 import FIELDS,UNITS,VITALS,CHEM,BLOOD,EXAMPLE,ResearchModel
+from saaki23 import FIELDS,UNITS,EXAMPLE,ResearchModel
+import languages as translations
+if "electrolytes" not in translations.LABELS["en"]:
+    import importlib
+    importlib.reload(translations)
 from languages import LANGS,LABELS
+
+# Sections are display-only. The model and the exported data keep the frozen FIELDS order.
+SECTIONS = (
+    ("vitals", (("sbp","dbp","map"),("hr","rr")), None),
+    ("gas", (("ph","lactate"),), None),
+    ("renal", (("creat","bun"),), None),
+    ("electrolytes", (("sodium","potassium","chloride"),("hco3","anion_gap")), "chemNote"),
+    ("cbc", (("hgb","mchc"),("rdw","platelets")), "hgbNote"),
+    ("coag", (("pt","ptt"),), None),
+)
+assert sorted(["shr","gv","insulin"] + [k for _,rows,_ in SECTIONS for row in rows for k in row])==sorted(FIELDS)
 
 st.set_page_config(page_title="SA-AKI · 28-day mortality | Research",page_icon="◫",layout="wide",initial_sidebar_state="collapsed")
 st.markdown("""
@@ -47,7 +62,8 @@ button[kind="primary"]:hover{background:#095657;border-color:#095657}
 .ribbon strong{padding-right:8px}
 .section{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:670;line-height:1.32;margin:1px 0 3px}
 .num{display:inline-flex;align-items:center;justify-content:center;background:#e5f2f1;color:#086b6d;font-size:13px;font-weight:680;width:29px;height:27px;border-radius:6px}
-.aux{margin-left:auto;font-size:12px;font-weight:480;color:#526b7e}
+.num{flex-shrink:0}
+.aux{margin-left:auto;font-size:12px;font-weight:480;color:#526b7e;flex-shrink:0}
 .tag{display:inline-block;font-size:12px;font-weight:560;color:var(--teal);background:#e5f2f1;border-radius:5px;padding:3px 7px}
 .score{font-size:44px;color:var(--teal);font-weight:690;letter-spacing:-1.1px;line-height:1.15;margin:5px 0 12px}
 .result{font-size:20px;font-weight:670}.meter{height:5px;border-radius:6px;background:#dfebee;overflow:hidden;margin:5px 0}
@@ -213,15 +229,13 @@ with left:
                 st.markdown(f"**SHR {vals['shr']:.4f}**  ·  **GV {vals['gv']:.2f}%**")
         html('<div class="formula">SHR = '+t['adm']+' (mg/dL) / (28.7 × HbA1c (%) − 46.7)　 ·　 GV (%) = 100 × '+t['gsd']+' / '+t['gmean']+'</div>')
         st.caption(t['glucoseInfo'])
-    with st.container(key='panel_vital'):
-        title(2,t['vitals'])
-        vals.update(grid(('sbp','dbp','map','hr','rr')))
-    with st.container(key='panel_chem'):
-        title(3,t["chem"])
-        vals.update(grid(CHEM))
-    with st.container(key='panel_blood'):
-        title(4,t["blood"])
-        vals.update(grid(BLOOD))
+    for number,(group,rows,note) in enumerate(SECTIONS,start=2):
+        with st.container(key='panel_'+group):
+            title(number,t[group])
+            for row in rows:
+                vals.update(grid(row,len(row)))
+            if note:
+                st.caption(t[note])
 with right:
     with st.container(key='summary'):
         html(f'<div class="eyebrow">Extra Trees &nbsp; · &nbsp; 23</div><div class="result">{t["result"]}</div>')
