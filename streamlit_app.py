@@ -14,7 +14,7 @@ if not hasattr(inference, "_unpack_arrays"):
     importlib.reload(inference)
 from saaki23 import FIELDS,UNITS,EXAMPLE,ResearchModel
 import languages as translations
-if "electrolytes" not in translations.LABELS["en"]:
+if "privacy" not in translations.LABELS["en"]:
     import importlib
     importlib.reload(translations)
 from languages import LANGS,LABELS
@@ -25,7 +25,7 @@ SECTIONS = (
     ("gas", (("ph","lactate"),), None),
     ("renal", (("creat","bun"),), None),
     ("electrolytes", (("sodium","potassium","chloride"),("hco3","anion_gap")), "chemNote"),
-    ("cbc", (("hgb","mchc"),("rdw","platelets")), "hgbNote"),
+    ("cbc", (("hgb","mchc"),("rdw","platelets")), None),
     ("coag", (("pt","ptt"),), None),
 )
 assert sorted(["shr","gv","insulin"] + [k for _,rows,_ in SECTIONS for row in rows for k in row])==sorted(FIELDS)
@@ -169,6 +169,7 @@ html(f'<div class="ribbon"><strong>{t["only"]}</strong> {t["notice"]}</div>')
 st.markdown(f'<div class="time-window">{t["timing"]}</div>',unsafe_allow_html=True)
 with st.expander(t['detail']):
     st.write(t['eligible'])
+    st.caption(t['privacy'])
     st.write(t['window'])
     st.write(t['glucoseInfo'])
     st.write(t['missingInfo'])
@@ -185,10 +186,11 @@ def num(name):
     unit=UNITS.get(name,{'adm':'mg/dL','hba':'%','gmean':'mg/dL','gsd':'mg/dL'}.get(name,''))
     title=t[name]+(f' ({unit})' if unit else '')
     wk=keyprefix+name
-    helptext=None
+    help_lines=[t['hgbNote']] if name=='hgb' else []
     if name in FIELDS and model:
         j=FIELDS.index(name)
-        helptext=f"{t['range']}  {model.low[j]:.5g} – {model.high[j]:.5g} {unit}"
+        help_lines.append(f"{t['range']}  {model.low[j]:.5g} – {model.high[j]:.5g} {unit}")
+    helptext="\n\n".join(help_lines) or None
     v=ss['values'].get(name)
     if wk not in ss and v is not None:
         ss[wk]=int(v) if name=='count' else float(v)

@@ -4,14 +4,14 @@
 
 The URL is retained for manuscript continuity. The current predictor is the full 23-variable Extra Trees model, averaged across five fitted models. The older LightGBM assets are historical and are never loaded by this app.
 
-**Research use only.** Use fictitious cases. Do not submit patient records, identifiers or other sensitive data. Do not use predictions to guide care.
+**For research use only.** Risk estimates are for reference and should not directly guide diagnosis or treatment.
 
 ## Use
 
-1. Choose the interface language. Select *Load example* to explore a simulated record or enter measurements manually.
+1. Choose the interface language. Select *Load example* to explore a simulated record or enter measurements manually. Omit names, record numbers and other identifying information.
 2. Enter recorded insulin administration and the two glycemic measures. GV is a percentage, so a coefficient of variation of 0.245 is entered as 24.5. An alternative entry mode accepts the underlying summary measurements.
 3. Use the median values in the 24 h ending at prediction. Leave unavailable fields blank. Review the missing and out-of-range flags.
-4. Select *Calculate probability*. Results refer to death during the same hospitalization within 28 days after the prediction time. Editing inputs clears a previous estimate. A CSV can be downloaded for the simulated scenario.
+4. Select *Calculate probability*. Results refer to death during the same hospitalization within 28 days after the prediction time. Editing inputs clears a previous estimate. A CSV can be downloaded for the entered values.
 
 ## Deployment
 

@@ -40,5 +40,11 @@ def test_lab_panels_and_languages():
         for widget,name in zip(app.number_input, (k for keys in grouped.values() for k in keys)):
             assert widget.key.endswith("_"+name) and widget.value==EXAMPLE[name]
         assert words["insulin"] in app.selectbox[1].label
-        for note in ("hgbNote","chemNote"):
-            assert sum(words[note] in c.value for c in app.caption)==1
+        ribbon=next(m.value for m in app.markdown if 'class="ribbon"' in m.value)
+        assert words["only"] in ribbon and words["notice"] in ribbon
+        assert words["privacy"] not in ribbon
+        assert any(c.value==words["privacy"] for c in app.expander[0].caption)
+        assert not any(words["hgbNote"] in c.value for c in app.caption)
+        assert sum(words["chemNote"] in c.value for c in app.caption)==1
+        for widget in app.number_input:
+            assert (words["hgbNote"] in (widget.help or ""))==widget.key.endswith("_hgb")
