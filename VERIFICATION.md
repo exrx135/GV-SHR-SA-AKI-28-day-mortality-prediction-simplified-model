@@ -1,31 +1,12 @@
-# Verification report
+# Verification of the study calculator
 
-## Scope
+The frozen 23-predictor classifier was compared to the research predictions using the original held-out patient order within each cohort. The web inference implementation uses only fitted numeric arrays. It reproduced all 1,043 probabilities to an absolute tolerance of 1e-12 in batch and single-case tests.
 
-This revision changes only the Streamlit page layout and user-facing labels. The saved simplified LightGBM model, 15 exact model fields, preprocessing values, sigmoid calibration parameters, and fixed Youden threshold are unchanged.
+| Evaluation | Patients | Deaths | AUROC | AUPRC | Brier |
+|---|---:|---:|---:|---:|---:|
+| MIMIC-IV internal test | 772 | 55 | 0.921 | 0.479 | 0.0522 |
+| MIMIC-III CareVue temporal external validation | 271 | 41 | 0.801 | 0.443 | 0.1115 |
 
-## Automated checks
+The application uses raw ensemble probabilities. All data in the public example are fictitious. Loading the unedited example and choosing Calculate gives 7.17%. Clearing lactate, pH and PTT in that example gives 7.56% and three imputation flags. These are software checks, not clinical estimates for a person.
 
-- `pytest -q`: **7 passed**
-- Default language: English
-- Supported language render checks: English, Chinese, French, Spanish, Japanese, Korean
-- Number of numeric inputs: **15**
-- Input layout: **five columns × three rows**
-- Median-vector reference prediction: calibrated probability **0.06140973837681913**
-- Fixed decision threshold: **0.08582491316776258**
-- Prediction submission test: no exception; result metrics, individual explanation, and CSV download rendered
-- Streamlit health endpoint: **ok**
-
-## Layout checks
-
-The rendered order is:
-
-1. Title and language selector in the normal page flow
-2. Intended population and diagnostic criteria
-3. Collapsible input definitions and collection windows
-4. Patient variables
-5. Prediction result and individual explanation
-6. Research-use limitation
-7. Collapsible table of exact automatic-imputation medians
-
-Held-out model-performance metrics are not rendered in the application.
+The checks include blank handling, input bounds, rejection of invalid glucose series, a bad encryption key and comparisons with the original five frozen preprocessing and prediction pipelines. No patient-level material accompanies this page.

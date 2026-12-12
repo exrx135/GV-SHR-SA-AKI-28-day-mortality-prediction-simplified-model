@@ -1,55 +1,23 @@
-# Model card
+# Model specifications
 
-## Model
+## Scope and timing
 
-- Model: **LightGBM simplified**
-- Predictor count: **15**
-- Selection method: mean absolute SHAP importance
-- Target identifier: `d28_mortality_icu`
-- Missing-value handling: training-set median imputation
-- Scaling: z-score standardization
-- Probability calibration: sigmoid calibration fitted on the independent validation set
-- Decision threshold: `0.08582491316776258` selected by Youden index
+The endpoint is death in the index hospitalization within 28 days after the later of SA-AKI confirmation and 24 hours after ICU admission. Alive discharge ends follow-up for in-hospital death. The population comprised first ICU stays during first admissions among patients aged over 18 years without pregnancy or maintenance dialysis. A new KDIGO AKI episode at or within seven days of Sepsis-3 onset qualified. Previous AKI required documented recovery before a new episode. Patients were alive and in the ICU at prediction time.
 
-## Intended use
+## Input contract
 
-The calculator is intended for use only after SA-AKI has been confirmed. Sepsis follows Sepsis-3. SA-AKI is KDIGO-defined acute kidney injury occurring within 7 days after the Sepsis-3 diagnosis.
+- Recorded insulin administration during the preceding 24 hours is coded 1. A 0 means no qualifying record in that window.
+- SHR is the first qualifying glucose of the hospital admission in mg/dL divided by (28.7 × HbA1c in percent − 46.7). The glucose can precede ICU entry. The most recent eligible HbA1c was sampled between 30 days before ICU admission and prediction and had to be available by prediction. In CareVue, sample time served as a proxy when result times were unavailable.
+- GV is 100 × sample standard deviation / mean glucose over at least three distinct measurement times in the preceding 24 hours. Use every qualifying time. The app takes a percentage or computes it from summaries.
+- The remaining 20 measurements are medians in the preceding 24 hours available at prediction. Units and field order are defined in `saaki23.py`. For early confirmation the window covers the first ICU day. Serum creatinine is in mg/dL, urea nitrogen in mg/dL, hemoglobin in g/dL, platelets in thousands per microliter.
+- As an interface safeguard, insulin record status, SHR, GV and at least one of the remaining measurements are required. In direct entry mode the user is responsible for verifying the input windows and the glucose count.
 
-## Input definitions
+## Inference
 
-| Identifier | Unit | Definition / collection window |
-|---|---|---|
-| `admission_age` | years | Age at hospital admission. |
-| `los_before_icu` | hours | Time from hospital admission to ICU admission. |
-| `charlson_comorbidity_index` | points | Charlson Comorbidity Index. |
-| `first_hba1c_hosp` | % | First HbA1c measured during the current hospitalization. |
-| `gv` | ratio, 0–1 | SD / mean of all glucose values from ICU admission to prediction time. |
-| `shr` | ratio | First glucose after ICU admission / (28.7 × first in-hospital HbA1c − 46.7); glucose in mg/dL. |
-| `avg_resp_rate` | breaths/min | Mean during the 24 h before Sepsis-3 diagnosis. |
-| `avg_heart_rate` | beats/min | Mean during the 24 h before Sepsis-3 diagnosis. |
-| `avg_spo2` | % | Mean during the 24 h before Sepsis-3 diagnosis. |
-| `avg_mchc` | g/dL | Mean during the 24 h before Sepsis-3 diagnosis. |
-| `avg_rdw` | % | Mean during the 24 h before Sepsis-3 diagnosis. |
-| `avg_wbc` | K/uL | Mean during the 24 h before Sepsis-3 diagnosis. |
-| `avg_bun` | mg/dL | Mean during the 24 h before Sepsis-3 diagnosis. |
-| `avg_creatinine` | mg/dL | Mean during the 24 h before Sepsis-3 diagnosis. |
-| `avg_bicarbonate` | mEq/L | Mean during the 24 h before Sepsis-3 diagnosis. |
+The full Extra Trees algorithm was selected by five-fold out-of-fold AUROC in development. The model retained the observed class proportions. Five iterative imputers were fitted on resampled development data (3,088 patients), using feature medians for initialization. Each completion uses the saved sequence of regressions and clips imputed results to development bounds. The corresponding frozen scaler and 180-tree classifier produce a probability. The reported value is the unweighted average of the five probabilities. There is no online updating, post-hoc recalibration or use of a treatment threshold.
 
-## Held-out test performance
-
-| Metric | Estimate |
-|---|---:|
-| AUROC | 0.746944 |
-| AUPRC | 0.187906 |
-| Brier score | 0.077146 |
-| Sensitivity | 0.725000 |
-| Specificity | 0.611794 |
-| NPV | 0.957692 |
-
-## Deployment implementation
-
-The app loads the native LightGBM model and applies numerical preprocessing and sigmoid calibration parameters extracted from the saved fitted bundle. This avoids sklearn/joblib serialization-version dependency in cloud deployment while retaining the fitted prediction pathway.
+The interface identifies missing entries, flags values outside empirical development ranges without replacing observations, and blocks invalid required inputs. Neither type of flag is a predictor. Development ranges are not clinical reference intervals.
 
 ## Limitations
 
-This model is for research and academic demonstration only. It is not a medical device and must not be used as the sole basis for clinical decisions. Prospective and site-specific validation is required before clinical use.
+Eligibility depended on glucose monitoring and HbA1c availability. The historical CareVue cohort is from the same healthcare system and had 41 events. Underestimation of average risk and imperfect calibration limit individual interpretation. Independent multicenter validation is needed. No bedside recommendations are provided.
