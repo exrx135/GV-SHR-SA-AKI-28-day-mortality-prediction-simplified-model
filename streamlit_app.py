@@ -2,6 +2,7 @@
 import base64, csv, hashlib, io, math, os, sys
 from pathlib import Path
 from html import escape
+from cryptography.exceptions import InvalidTag
 ROOT=Path(__file__).resolve().parent
 if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
 import streamlit as st
@@ -66,25 +67,40 @@ def private_setting(key,fallback):
     try: return st.secrets.get(key,fallback)
     except (FileNotFoundError,KeyError): return fallback
 def install():
-    if state["predictor"] is not None and state.get("source")=="settings": return
+    if state["predictor"] is not None and state.get("source")=="settings": return 'READY'
     key=private_setting('SAAKI_23_KEY','')
-    if not key: return
-    text=private_setting('saaki23',{}).get('protected','')
-    if text:
-        state['predictor']=check_model(base64.b64decode(''.join(text.split()),validate=True),key)
-        state['source']='settings'
-try:install()
-except Exception:pass
+    if not key: return 'EMPTY'
+    section=private_setting('saaki23',{})
+    if not hasattr(section,'get'): return 'FORMAT'
+    text=section.get('protected','')
+    if not text: return 'PAYLOAD_ABSENT'
+    if not isinstance(text,str): return 'FORMAT'
+    try:
+        encoded=''.join(text.split())
+        payload=base64.b64decode(encoded,validate=True)
+    except (TypeError,ValueError): return 'ENCODING'
+    if len(payload) not in (1398983,710137): return 'INCOMPLETE'
+    if hashlib.sha256(payload).hexdigest() not in {MODEL_SHA,COMPACT_MODEL_SHA}: return 'VERSION'
+    try:
+        predictor=check_model(payload,key)
+    except InvalidTag: return 'AUTH'
+    except Exception: return 'INFERENCE'
+    state['predictor']=predictor
+    state['source']='settings'
+    return 'READY'
+try:setup_status=install()
+except Exception:setup_status='SETTINGS'
 # A matching authenticated encrypted file may bootstrap RAM on hosts with small secret stores.
 # No uploaded bytes are evaluated as code. No writes are made to disk.
 if st.query_params.get("setup")=="model":
     st.title('SA-AKI · Server setup')
+    st.caption('Setup status '+setup_status)
     st.write('Only the configured study bundle can be loaded. Never upload patient data or a key file.')
     if state["predictor"] is not None:
         st.success('23-predictor model ready.')
         if state.get("source")=="settings": st.caption('Loaded from private settings.')
         else: st.caption('Temporary server memory only. Configure private settings for restarts.')
-    elif not private_setting('SAAKI_23_KEY',''): st.warning('The server key has not been set.')
+    elif setup_status in ('EMPTY','SETTINGS'): st.warning('The server key has not been set.')
     else:
         enc=st.file_uploader("Authenticated model bundle",type=['bin'])
         if enc is not None:
